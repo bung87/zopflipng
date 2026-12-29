@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.1.10"
+version       = "0.1.11"
 author        = "bung87"
 description   = "zopflipng-like png optimization"
 license       = "MIT"
@@ -11,5 +11,6 @@ skipDirs      = @["tests"]
 
 # Dependencies
 
-requires "nim >= 1.3.5"
+requires "nim >= 1.6.0"
 requires "nimPNG >= 0.3.6"
+requires "taskpools >= 0.1.0"
