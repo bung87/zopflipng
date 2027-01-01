@@ -35,6 +35,24 @@ All benchmark outputs are byte-identical to the original implementation.
 | Fast table-driven PNG decoder | `src/zopflipng/fastdecode.nim` | Replaces bit-by-bit inflate with table lookup, slice-by-8 CRC32 and fallback to nimPNG |
 | Parallel variant compression and package/test setup | `src/zopflipng.nim`, `tests/`, `zopflipng.nimble` | Compresses filtered variants in parallel; adds Testament matrix and CI |
 
+## Other CPUs / scalar fallback
+
+The SIMD kernels select NEON on ARM and SSE2 on x86_64 at compile time, with a
+scalar fallback on other targets. The fast deflate/LZ77, inflate and CRC paths
+are portable C and use endian-safe fallbacks where needed.
+
+Measured on the same machine with SIMD disabled (`--passC:-DZF_DISABLE_SIMD`):
+
+| Image | Parallel SIMD | Parallel scalar | Sequential SIMD | Sequential scalar | Scalar speedup vs original |
+|---|---:|---:|---:|---:|---:|
+| photo_1024.png | 217 ms | 242 ms | 798 ms | 830 ms | 3.81x sequential / 3.75x parallel |
+| ui_1024.png | 177 ms | 196 ms | 500 ms | 528 ms | 3.50x sequential / 3.18x parallel |
+| noise_512.png | 48 ms | 49 ms | 117 ms | 117 ms | 4.91x sequential / 4.53x parallel |
+
+The scalar build also produces byte-identical benchmark outputs. An x86_64
+`--os:macosx --cpu:amd64` cross-compile check succeeds, exercising the SSE2
+code path; actual x86_64 timings were not measured on this Apple silicon host.
+
 ## Verification
 
 - `nimble check` passed.
