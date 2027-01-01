@@ -1,22 +1,24 @@
-
-*
-!**/
-!*.*
-.DS_Store
-!.gitattributes
-!.gitignore
-!readme.md
-!.gitkeep
-!*.nim
-!*.nims
-!*.nimble
-!*.h
-!*.css
-!*.html
-!*/
-src/htmldocs
-build/
-logo_out.png
-nimble.develop
+# Nim/compiler artifacts
+nimcache/
+nimbledeps/
 nimble.paths
-nimbledeps
+nimble.develop
+testresults/
+tests/testresults/
+tests/test_*
+!tests/test_*.nim
+
+# Generated binaries
+*.exe
+tests/test_zopflipng
+logo_out.png
+
+# Local editor/OS files
+.DS_Store
+config.nims.bak
+
+# Perf-generated files
+perf/images/
+perf/out/
+perf/bench
+perf/mkpng

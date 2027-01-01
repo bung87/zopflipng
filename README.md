@@ -1,12 +1,24 @@
-# zopflipng  
+# zopflipng
 
-zopflipng-like png optimization  
+zopflipng-like PNG optimizer for Nim with SIMD-accelerated filtering and
+deflate compression (NEON on ARM, SSE2 on x86_64, with scalar fallbacks).
 
-## usage  
+## Usage
 
-``` nim
+```nim
 import zopflipng
 
-optimizePNG*(src, dest: string)
-optimizePNGData*(bytes: seq[byte], dest:string)
+optimizePNG("input.png", "output.png")
+optimizePNGData(bytes, "output.png")
+optimizePNG(png, pngDataLen, "output.png")
 ```
+
+## Development
+
+```sh
+nimble install -d
+nimble test
+```
+
+Tests are run with [Testament](https://nim-lang.org/docs/testament.html) and
+cover both the default and `--threads:on --mm:orc` configurations.

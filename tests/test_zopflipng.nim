@@ -1,3 +1,7 @@
+discard """
+  matrix: "--mm:orc; --threads:on --mm:orc"
+"""
+
 import std/[os, streams, unittest]
 import nimPNG
 import zopflipng
@@ -85,8 +89,11 @@ proc checkLossless(srcBytes, dest: string) =
 
 suite "optimized png output":
   test "output file size less than original one":
-    let src = "logo.png"
-    let dest = "logo_out.png"
+    let src = currentSourcePath().parentDir.parentDir / "logo.png"
+    let dir = getTempDir() / "zopflipng_test_logo"
+    createDir(dir)
+    defer: removeDir(dir)
+    let dest = dir / "logo_out.png"
     optimizePNG(src, dest)
     doAssert getFileSize(dest) > 0
     doAssert getFileSize(dest) < getFileSize(src)

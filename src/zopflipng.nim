@@ -1,6 +1,11 @@
 include nimPNG
 include nimPNG/nimz
 
+include ./zopflipng/zsimd
+include ./zopflipng/fastfilter
+include ./zopflipng/fastcodec
+include ./zopflipng/fastdecode
+
 const UseTaskPools = compileOption("threads") and (defined(gcOrc) or defined(gcArc))
 
 when UseTaskPools:
@@ -42,7 +47,7 @@ proc compressFiltered(filtered: string; windowSize: int;
   nz.bits.data = ""
   nz.bits.bitpointer = 0
   nz.mode = nzsDeflate
-  result = zlib_compress(nz)
+  result = zlibCompressFast(nz)
 
 when UseTaskPools:
   type RawBytes = object
@@ -210,7 +215,7 @@ proc optimizePngBytes[T](png: PNG[T]): string =
     filterState.filterPaletteZero = fpz
     filterState.predefinedFilters = predef
     result = newString(h + h * lineTs)
-    filter(result, filterInput, w, h, modeOut, filterState)
+    fastFilter(result, filterInput, w, h, modeOut, filterState)
 
   var variants: seq[string]
   proc addCandidate(c: sink string) =
@@ -241,14 +246,19 @@ proc optimizePNG*[T](png: PNG[T]; bsize: int; dest: string) =
   let bestData = optimizePngBytes(png)
   writeFile(dest, bestData)
 
+proc decodePngInput(data: string): PNG[string] =
+  result = decodePngFast(data)
+  if result == nil:
+    result = decodePNG(newStringStream(data))
+
 proc optimizePNGData*(bytes: seq[byte]; dest: string) =
   let data = cast[string](bytes)
-  let png = decodePNG(newStringStream(data))
+  let png = decodePngInput(data)
   writeFile(dest, optimizePngBytes(png))
 
 proc optimizePNG*(src, dest: string) =
   let data = readFile(src)
-  let png = decodePNG(newStringStream(data))
+  let png = decodePngInput(data)
   writeFile(dest, optimizePngBytes(png))
 
 when isMainModule:
